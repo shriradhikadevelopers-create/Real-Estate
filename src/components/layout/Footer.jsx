@@ -1,4 +1,4 @@
-import { company, socialLinks, contact, footer, propertyTypes, notableProjects } from '../../data/siteData'
+import { company, socialLinks, contact, footer, notableProjects } from '../../data/siteData'
 import logoIcon from '../../assets/logo-icon.png'
 import { useTranslation } from '../../hooks/useTranslation'
 
@@ -59,11 +59,11 @@ function Footer() {
 
             {/* Quick Badge */}
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ivory/70 font-mono tracking-wider">
-              <span>25+ Years Experience</span>
+              <span>{t('footer.experienceBadge')}</span>
               <span className="text-ivory/30">•</span>
-              <span>Operating Since 2001</span>
+              <span>{t('footer.operatingSince')}</span>
               <span className="text-ivory/30">•</span>
-              <span>Based in Deoband</span>
+              <span>{t('footer.basedIn')}</span>
             </div>
           </div>
 
@@ -76,9 +76,9 @@ function Footer() {
               </p>
               <div className="space-y-2 text-sm text-ivory/80 font-body leading-relaxed">
                 <p className="font-medium text-ivory">{company.name}</p>
-                <p>25+ years of experience</p>
-                <p>Operating since 2001</p>
-                <p>Based in Deoband</p>
+                <p>{t('footer.experienceBadge')}</p>
+                <p>{t('footer.operatingSince')}</p>
+                <p>{t('footer.basedIn')}</p>
               </div>
             </div>
 
@@ -88,7 +88,12 @@ function Footer() {
                 {t('footer.columnPropertyTypes')}
               </p>
               <ul className="space-y-2 text-sm text-ivory/80 font-body">
-                {(propertyTypes || []).map((type, idx) => (
+                {[
+                  t('footer.residentialPlots'),
+                  t('footer.flats'),
+                  t('footer.villas'),
+                  t('footer.commercialSpaces'),
+                ].map((type, idx) => (
                   <li key={idx} className="flex items-center gap-2">
                     <span className="w-1 h-1 rounded-full bg-accent/70 shrink-0" aria-hidden="true" />
                     <span>{type}</span>
@@ -142,7 +147,7 @@ function Footer() {
               {/* Email */}
               <div className="mb-4">
                 <p className="font-mono text-[10px] uppercase tracking-wider text-neutral/50 mb-1">
-                  Email
+                  {t('footer.emailSubLabel')}
                 </p>
                 <a
                   href={`mailto:${contact.email}`}
@@ -155,7 +160,7 @@ function Footer() {
               {/* Phones */}
               <div className="mb-5">
                 <p className="font-mono text-[10px] uppercase tracking-wider text-neutral/50 mb-1">
-                  Phone Contacts
+                  {t('footer.phoneSubLabel')}
                 </p>
                 <div className="space-y-1">
                   <div>
@@ -165,7 +170,7 @@ function Footer() {
                     >
                       <span>{contact.primaryPhone}</span>
                       <span className="font-mono text-[9px] uppercase px-1.5 py-0.5 rounded-xs bg-ivory/15 text-ivory/80">
-                        Primary
+                        {t('footer.primaryBadge')}
                       </span>
                     </a>
                   </div>

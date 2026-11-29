@@ -87,14 +87,26 @@ function Vision() {
 
   // Slide navigation
   const handleNext = useCallback(() => {
+    // Reset progress bar to 0 for the incoming slide
+    startTimeRef.current = performance.now()
+    lastStepRef.current = 0
+    if (activeBarRef.current) activeBarRef.current.style.width = '0%'
     setCurrentIndex((prev) => (prev + 1) % CAROUSEL_PROJECT_ORDER.length)
   }, [])
 
   const handlePrev = useCallback(() => {
+    // Reset progress bar to 0 for the incoming slide
+    startTimeRef.current = performance.now()
+    lastStepRef.current = 0
+    if (activeBarRef.current) activeBarRef.current.style.width = '0%'
     setCurrentIndex((prev) => (prev - 1 + CAROUSEL_PROJECT_ORDER.length) % CAROUSEL_PROJECT_ORDER.length)
   }, [])
 
   const handleSelectSlide = useCallback((index) => {
+    // Reset progress bar to 0 for the incoming slide
+    startTimeRef.current = performance.now()
+    lastStepRef.current = 0
+    if (activeBarRef.current) activeBarRef.current.style.width = '0%'
     setCurrentIndex(index)
   }, [])
 

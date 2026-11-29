@@ -455,6 +455,11 @@ const translations = {
       operatingSince: 'Operating since 2001',
       basedIn: 'Based in Deoband',
 
+      // Contact sub-labels
+      emailSubLabel: 'Email',
+      phoneSubLabel: 'Phone Contacts',
+      primaryBadge: 'Primary',
+
       // Bottom bar — copyright uses siteData footer.copyright which has brand name
       // Translate only the Back to Top button label
       backToTop: 'Back to Top',
@@ -898,6 +903,11 @@ const translations = {
       experienceBadge: '25+ वर्षों का अनुभव',
       operatingSince: 'वर्ष 2001 से सेवारत',
       basedIn: 'देवबंद स्थित',
+
+      // Contact sub-labels
+      emailSubLabel: 'ईमेल',
+      phoneSubLabel: 'फ़ोन संपर्क',
+      primaryBadge: 'प्राथमिक',
 
       // Back to Top button
       backToTop: 'शीर्ष पर जाएं',
