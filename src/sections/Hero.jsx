@@ -102,244 +102,20 @@ const imgYTo = gsap.quickTo('.hero-image-inner', 'y', {
       const container = containerRef.current
       container?.addEventListener('mousemove', handleMouseMove)
 
-      // ── Scroll Transformation ──
-      const lines = container.querySelectorAll('.hero-headline-line')
-
-      let initialRestorationDone = false
-
-      const scrollTl = gsap.timeline({
-  scrollTrigger: {
-    trigger: container,
-    start: 'top top',
-    end: '+=140%',
-    scrub: 1.5,
-    pin: true,
-    pinSpacing: true,
-    anticipatePin: 1,
-    invalidateOnRefresh: true,
-    onUpdate: (self) => {
-      if (!initialRestorationDone && self.progress > 0) {
-        initialRestorationDone = true
-        finishEntrance()
-        self.animation.progress(self.progress)
-      }
-    },
-    onRefresh: (self) => {
-      if (!initialRestorationDone && self.progress > 0) {
-        initialRestorationDone = true
-        finishEntrance()
-        self.animation.progress(self.progress)
-      }
-    },
-  }
-})
-
-      const syncInitialScrollState = () => {
-        if (initialRestorationDone) return
-        const currentScroll = window.scrollY || document.documentElement.scrollTop || 0
-        if (currentScroll > 50) {
-          const st = scrollTl.scrollTrigger
-          if (st && st.end > st.start) {
-            initialRestorationDone = true
-            finishEntrance()
-            const targetProgress = Math.max(0, Math.min(1, (currentScroll - st.start) / (st.end - st.start)))
-            scrollTl.progress(targetProgress)
-          }
-        }
-      }
-
-      syncInitialScrollState()
-
+      // Finish entrance immediately if the page loads or restores at a scrolled position
       const onEarlyScroll = () => {
-        if (!initialRestorationDone && (window.scrollY || document.documentElement.scrollTop || 0) > 50) {
-          syncInitialScrollState()
-        }
-        if (initialRestorationDone) {
+        if ((window.scrollY || document.documentElement.scrollTop || 0) > 50) {
+          finishEntrance()
           window.removeEventListener('scroll', onEarlyScroll)
         }
       }
+      onEarlyScroll()
       window.addEventListener('scroll', onEarlyScroll, { passive: true })
 
-      const rafId = requestAnimationFrame(() => {
-        if (!initialRestorationDone && (window.scrollY || document.documentElement.scrollTop || 0) > 50) {
-          syncInitialScrollState()
-        }
-      })
+      const rafId = requestAnimationFrame(onEarlyScroll)
 
-      ScrollTrigger.addEventListener('refresh', syncInitialScrollState)
-
-gsap.set('.hero-image-wrapper', {
-  transformOrigin: '50% 55%',
-})
-
-gsap.set('.hero-image', {
-  transformOrigin: '50% 55%',
-})
-
-
-scrollTl
-
-  // ── HEADLINE — separate early, then hold and fade ──
-
-  // Line 1 does most of its movement by 70%
-  .to(
-    lines[0],
-    {
-      x: -38,
-      y: -52,
-      ease: 'none',
-      duration: 7,
-    },
-    0
-  )
-
-  // Small final continuation while fading
-  .to(
-    lines[0],
-    {
-      x: -45,
-      y: -60,
-      ease: 'none',
-      duration: 3,
-    },
-    7
-  )
-
-  // Line 2 does most of its movement by 70%
-  .to(
-    lines[1],
-    {
-      x: 46,
-      y: 42,
-      ease: 'none',
-      duration: 7,
-    },
-    0
-  )
-
-  // Small final continuation while fading
-  .to(
-    lines[1],
-    {
-      x: 55,
-      y: 50,
-      ease: 'none',
-      duration: 3,
-    },
-    7
-  )
-
-  // Opacity fade starts at pos 5 (middle of animation) so text is mostly
-  // transparent before it reaches its most extreme x/y positions.
-  // At pos 8.5 (when fade ends) the headline is completely gone, well
-  // before positions that would cause visible viewport edge clipping.
-  .to(
-    lines[0],
-    {
-      opacity: 0,
-      ease: 'none',
-      duration: 3.5,
-    },
-    5
-  )
-
-  .to(
-    lines[1],
-    {
-      opacity: 0,
-      ease: 'none',
-      duration: 3.5,
-    },
-    5
-  )
-
-
-  // ── SUPPORTING LABELS ──
-
-  .to(
-    '.hero-label',
-    {
-      y: -30,
-      opacity: 0,
-      ease: 'none',
-      duration: 8,
-    },
-    2
-  )
-
-
-  // ── SCROLL INDICATOR ──
-
-  .to(
-    '.hero-scroll',
-    {
-      opacity: 0,
-      y: -15,
-      ease: 'none',
-      duration: 4,
-    },
-    0
-  )
-
-
-  // ── IMAGE OUTER FRAME ──
-  // Very controlled growth. The wrapper should NOT do all the zooming.
-
-// ── IMAGE TAKEOVER ──
-// Starts while the headline is already separating,
-// so the image visually responds to the space being created.
-
-// ── DESKTOP IMAGE TAKEOVER ──
-// The image begins responding while the headline is separating.
-// As the headline approaches the end of its transition,
-// the entire image frame travels toward the center and grows.
-
-// ── DESKTOP IMAGE TAKEOVER ──
-// The image stays in its editorial position while the headline begins separating.
-// It then travels toward the true visual center as the headline fades.
-
-.to(
-  '.hero-image-wrapper',
-  {
-    x: () => {
-      const imageWrapper = container.querySelector('.hero-image-wrapper')
-      if (!imageWrapper) return 0
-
-      const rect = imageWrapper.getBoundingClientRect()
-
-      // Remove the currently applied GSAP x value so the calculation
-      // always targets the element's original layout position.
-      const currentX = Number(gsap.getProperty(imageWrapper, 'x')) || 0
-      const baseCenter =
-        rect.left + rect.width / 2 - currentX
-
-      return window.innerWidth / 2 - baseCenter
-    },
-
-    scale: 1.11,
-    ease: 'none',
-    duration: 4.5,
-  },
-  4.5
-)
-
-.to(
-  '.hero-image',
-  {
-    scale: 1.04,
-    y: -6,
-    ease: 'none',
-    duration: 4.5,
-  },
-  4.5
-)
-
-// Final composition hold.
-// The image is centered and settled before the next section begins.
-.to({}, { duration: 1.5 })
       return () => {
         window.removeEventListener('scroll', onEarlyScroll)
-        ScrollTrigger.removeEventListener('refresh', syncInitialScrollState)
         cancelAnimationFrame(rafId)
         container?.removeEventListener('mousemove', handleMouseMove)
       }
@@ -618,17 +394,24 @@ scrollTl
         </div>
 
         {/* Editorial Image */}
-        <div className="hero-image-wrapper col-span-1 lg:col-span-5 h-[48svh] sm:h-[52svh] md:h-[55vh] lg:h-[65vh] w-full mt-6 lg:mt-0 overflow-hidden relative will-change-transform border-0 bg-transparent">
+        <div className="hero-image-wrapper group col-span-1 lg:col-span-5 h-[48svh] sm:h-[52svh] md:h-[55vh] lg:h-[65vh] w-full mt-6 lg:mt-0 overflow-hidden relative will-change-transform border-0 bg-transparent">
           {/* Vertical Curtain Overlay */}
           <div className="hero-curtain absolute inset-0 bg-black z-20 pointer-events-none" />
           <div className="hero-image-inner absolute inset-0">
-            {hero.image && (
-              <img
-                src={hero.image}
-                alt={company.name}
-                className="hero-image w-full h-full object-cover md:grayscale md:hover:grayscale-0 md:transition-all md:duration-1000 origin-center"
+            <div className="hero-image-hover-stage absolute inset-0 md:scale-100 md:brightness-100 md:saturate-100 md:group-hover:scale-[1.02] md:group-hover:brightness-[1.04] md:group-hover:saturate-[1.08] md:transition-[filter,scale] md:duration-700 md:ease-out origin-center">
+              {hero.image && (
+                <img
+                  src={hero.image}
+                  alt={company.name}
+                  className="hero-image w-full h-full object-cover origin-center"
+                />
+              )}
+              {/* Subtle Desktop Dark Overlay */}
+              <div
+                className="hero-image-scrim hidden md:block absolute inset-0 bg-black/[0.12] md:group-hover:bg-black/[0.06] md:transition-colors md:duration-700 md:ease-out z-10 pointer-events-none"
+                aria-hidden="true"
               />
-            )}
+            </div>
           </div>
         </div>
       </div>

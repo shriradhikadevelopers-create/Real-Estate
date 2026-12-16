@@ -251,16 +251,16 @@ function Enquiry({ project, selectedProjectId, onSelectProject }) {
   }
 
   return (
-    <section id="contact" ref={containerRef} className="section-padding-x py-16 sm:py-20 md:py-28 lg:py-36 bg-ivory text-[#171716]">
+    <section id="contact" ref={containerRef} className="section-padding-x py-16 sm:py-20 md:py-20 lg:py-24 bg-ivory text-[#171716]">
       <div className="section-focus-wrapper w-full">
       <div className="container-base">
         {/* Section Label */}
-        <p className="enquiry-eyebrow eyebrow mb-6 md:mb-12">
+        <p className="enquiry-eyebrow eyebrow mb-6 md:mb-8">
           {t('enquiry.eyebrow')}
         </p>
 
         {/* Headline */}
-        <div className="mb-6 md:mb-12">
+        <div className="mb-6 md:mb-8">
           {tArray('enquiry.headlineLines').map((line, index) => (
             <div key={index} className="enquiry-headline-wrapper overflow-hidden pb-1">
               <h2
@@ -273,12 +273,12 @@ function Enquiry({ project, selectedProjectId, onSelectProject }) {
         </div>
 
         {/* Divider */}
-        <div className="enquiry-divider w-full max-w-2xl h-px bg-neutral/30 mb-8 md:mb-16" />
+        <div className="enquiry-divider w-full max-w-2xl h-px bg-neutral/30 mb-8 md:mb-10" />
 
         {/* Form Container */}
         <div className="enquiry-form-container max-w-2xl">
           {/* Direct Phone Contacts & Project Context */}
-          <div className="enquiry-project-contact mb-8 md:mb-12 pb-6 md:pb-8 border-b border-neutral/20">
+          <div className="enquiry-project-contact mb-8 md:mb-10 pb-6 md:pb-6 border-b border-neutral/20">
             {projectName && (
               <div className="mb-4">
                 <p className="eyebrow text-accent font-medium mb-1">

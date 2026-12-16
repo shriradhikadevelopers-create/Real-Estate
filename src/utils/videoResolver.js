@@ -28,6 +28,32 @@ export function setAudioEnabled(enabled) {
   userAudioEnabled = Boolean(enabled)
 }
 
+export const VIDEO_PLAY_EVENT = 'srd:video-play'
+
+/**
+ * Broadcasts that a specific <video> element started playback so any other
+ * mounted video component can pause and release its Blob source.
+ */
+export function broadcastVideoPlay(activeVideoEl) {
+  if (typeof window === 'undefined' || !activeVideoEl) return
+  window.dispatchEvent(new CustomEvent(VIDEO_PLAY_EVENT, { detail: { activeVideoEl } }))
+}
+
+/**
+ * Safely pauses playback, detaches src, and resets the HTMLMediaElement so
+ * pending range requests and decoded media buffers are aborted immediately.
+ */
+export function releaseVideoElement(videoEl) {
+  if (!videoEl) return
+  try {
+    if (!videoEl.paused) {
+      videoEl.pause()
+    }
+    videoEl.removeAttribute('src')
+    videoEl.load()
+  } catch (_) {}
+}
+
 /**
  * Resolves the appropriate playable video URL for a given video entry.
  *

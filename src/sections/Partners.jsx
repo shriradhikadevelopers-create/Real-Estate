@@ -12,6 +12,7 @@ function Partners({ isActive = false }) {
   const [activeIndex, setActiveIndex] = useState(0)
 const [incomingIndex, setIncomingIndex] = useState(null)
 const [isTransitioning, setIsTransitioning] = useState(false)
+  const [autoplayEpoch, setAutoplayEpoch] = useState(0)
   const containerRef = useRef(null)
   const transitionTimeoutRef = useRef(null)
   const autoplayTimerRef = useRef(null)
@@ -224,7 +225,7 @@ const [isTransitioning, setIsTransitioning] = useState(false)
   const startAutoplay = () => {
     clearTimeout(autoplayTimerRef.current)
     autoplayTimerRef.current = setTimeout(() => {
-      if (!isHoveredRef.current && !isDraggingRef.current && !isTransitioning) {
+      if (!isDraggingRef.current && !isTransitioning) {
         handleNext()
       } else {
         startAutoplay() // Retry
@@ -233,19 +234,34 @@ const [isTransitioning, setIsTransitioning] = useState(false)
   }
 
   useEffect(() => {
+    if (isTransitioning) {
+      clearTimeout(autoplayTimerRef.current)
+      return
+    }
     startAutoplay()
     return () => clearTimeout(autoplayTimerRef.current)
-  }, [activeIndex, isTransitioning])
+  }, [activeIndex, isTransitioning, autoplayEpoch])
 
-  const handleMouseEnter = () => {
-    isHoveredRef.current = true
-    clearTimeout(autoplayTimerRef.current)
-  }
-
-  const handleMouseLeave = () => {
-    isHoveredRef.current = false
-    startAutoplay()
-  }
+  // Clear stuck drag state on global pointer release/cancel and reset flags across 768px breakpoint changes
+  useEffect(() => {
+    const resetInteraction = () => {
+      isDraggingRef.current = false
+      isHoveredRef.current = false
+    }
+    const mq = window.matchMedia('(min-width: 768px)')
+    const onBreakpointChange = () => {
+      resetInteraction()
+      setAutoplayEpoch((n) => n + 1)
+    }
+    window.addEventListener('pointerup', resetInteraction)
+    window.addEventListener('pointercancel', resetInteraction)
+    mq.addEventListener('change', onBreakpointChange)
+    return () => {
+      window.removeEventListener('pointerup', resetInteraction)
+      window.removeEventListener('pointercancel', resetInteraction)
+      mq.removeEventListener('change', onBreakpointChange)
+    }
+  }, [])
 
   // Cleanup on unmount
   useEffect(() => {
@@ -267,11 +283,11 @@ const [isTransitioning, setIsTransitioning] = useState(false)
       className="section-padding-x bg-ivory relative overflow-hidden"
     >
       <div className="section-focus-wrapper w-full">
-      {/* Desktop: ~100vh stage */}
-      <div className="hidden md:flex flex-col justify-center md:min-h-screen py-20">
+      {/* Desktop: editorial stage */}
+      <div className="hidden md:flex flex-col justify-center py-16 lg:py-20">
         <div className="container-base">
           {/* Introduction */}
-          <div className="partners-section-intro mb-20">
+          <div className="partners-section-intro mb-10 lg:mb-12">
             <p className="eyebrow mb-4">{t('partners.eyebrow')}</p>
             <h2 className="display-heading text-5xl md:text-6xl lg:text-7xl max-w-2xl">
               {t('partners.headline')}
@@ -281,8 +297,6 @@ const [isTransitioning, setIsTransitioning] = useState(false)
           {/* Main presentation stage */}
           <div
             className="partners-stage grid grid-cols-2 gap-16 items-center select-none"
-            onMouseEnter={handleMouseEnter}
-            onMouseLeave={handleMouseLeave}
             onPointerDown={handlePointerDown}
             onPointerUp={handlePointerUp}
           >
@@ -393,7 +407,7 @@ const [isTransitioning, setIsTransitioning] = useState(false)
           </div>
 
           {/* Partner selector navigation */}
-          <div className="partners-nav-container mt-16 flex flex-wrap gap-12 justify-start">
+          <div className="partners-nav-container mt-10 flex flex-wrap gap-12 justify-start">
             {partners.map((partner, index) => {
               const partnerShortName = tp(partner.id, 'shortName') !== `partners.p${partner.id}.shortName`
                 ? tp(partner.id, 'shortName')

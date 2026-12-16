@@ -87,13 +87,12 @@ function ClosingCTA() {
     <section
       id="cta"
       ref={containerRef}
-      className="section-padding-x bg-[#171716] text-[#F4F1EB] relative overflow-hidden flex flex-col justify-center items-center min-h-[110vh]"
-      style={{ paddingTop: 'clamp(4rem, 10vh, 8rem)', paddingBottom: 'clamp(4rem, 10vh, 8rem)' }}
+      className="closing-cta-section section-padding-x bg-[#171716] text-[#F4F1EB] relative overflow-hidden flex flex-col justify-center items-center min-h-[110vh] md:min-h-[65vh]"
     >
       <div className="section-focus-wrapper w-full">
       <div className="container-base text-center">
         {/* Large Statement */}
-        <div className="mb-12 md:mb-16">
+        <div className="mb-12 md:mb-10">
           {tArray('closingCTA.statementLines').map((line, index) => (
             <div key={index} className="cta-headline-wrapper overflow-hidden pb-1 md:pb-2">
               <h2

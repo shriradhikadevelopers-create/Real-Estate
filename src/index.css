@@ -255,6 +255,16 @@ html[lang="hi"] .enquiry-headline {
   gap: clamp(2rem, 4vh, 3rem);
 }
 
+@media (min-width: 768px) {
+  .intro-section {
+    padding: clamp(3rem, 5vh, 4.5rem) clamp(1.5rem, 5vw, 5rem);
+  }
+
+  .intro-inner {
+    gap: clamp(1.5rem, 3vh, 2.25rem);
+  }
+}
+
 /* Eyebrow */
 .intro-eyebrow {
   /* inherits .eyebrow utility */
@@ -1015,23 +1025,6 @@ html[lang="hi"] .enquiry-headline {
   justify-items: center;
 }
 
-.project-play-mark {
-  border: 1px solid rgb(244 241 235 / 0.55);
-  display: grid;
-  height: 2.75rem;
-  margin: 0 auto 0.6rem;
-  place-items: center;
-  width: 2.75rem;
-}
-
-.project-play-mark::before {
-  border-bottom: 0.42rem solid transparent;
-  border-left: 0.62rem solid var(--color-ivory);
-  border-top: 0.42rem solid transparent;
-  content: '';
-  margin-left: 0.12rem;
-}
-
 .project-map-grid {
   background-image:
     linear-gradient(rgb(244 241 235 / 0.12) 1px, transparent 1px),
@@ -1072,6 +1065,25 @@ html[lang="hi"] .enquiry-headline {
   overflow: hidden;
   background: var(--color-cream);
   color: var(--color-black);
+}
+
+@media (min-width: 768px) {
+  .philosophy-section {
+    min-height: clamp(480px, 68vh, 660px);
+    height: clamp(480px, 68vh, 660px);
+  }
+}
+
+.closing-cta-section {
+  padding-top: clamp(4rem, 10vh, 8rem);
+  padding-bottom: clamp(4rem, 10vh, 8rem);
+}
+
+@media (min-width: 768px) {
+  .closing-cta-section {
+    padding-top: clamp(3.5rem, 7vh, 5.5rem);
+    padding-bottom: clamp(3.5rem, 7vh, 5.5rem);
+  }
 }
 
 

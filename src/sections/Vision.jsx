@@ -354,18 +354,18 @@ function Vision() {
     <section
       id="about"
       ref={containerRef}
-      className="section-padding-x py-12 sm:py-16 md:py-24 lg:py-32 xl:py-40 bg-ivory overflow-hidden relative"
+      className="section-padding-x py-12 sm:py-16 md:py-16 lg:py-20 xl:py-24 bg-ivory overflow-hidden relative"
     >
       <div id="vision" className="absolute top-0 left-0 scroll-mt-28 pointer-events-none" />
       <div className="section-focus-wrapper w-full">
         <div className="container-base">
           {/* Eyebrow */}
-          <p className="vision-eyebrow eyebrow mb-6 md:mb-16">
+          <p className="vision-eyebrow eyebrow mb-6 md:mb-8">
             {t('vision.eyebrow')}
           </p>
 
           {/* Headline */}
-          <div className="max-w-5xl mb-8 md:mb-16">
+          <div className="max-w-5xl mb-8 md:mb-10 lg:mb-12">
             {tArray('vision.headlineLines').map((line, index) => (
               <div key={index} className="vision-headline-wrapper overflow-hidden pb-1 md:pb-2">
                 <h2 className="vision-headline display-heading text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl">

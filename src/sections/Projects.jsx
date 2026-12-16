@@ -409,7 +409,7 @@ const view = isDesktop
     mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
       const cleanupFns = []
 
-      // Section intro text — appears first, leading the reveal
+      // Section intro text — appears early as Projects approaches view
       gsap.from('.projects-intro-text', {
         opacity: 0,
         y: 22,
@@ -419,7 +419,7 @@ const view = isDesktop
         scrollTrigger: {
           id: 'projects-intro',
           trigger: '.projects-intro',
-          start: 'top 22%',
+          start: 'top 80%',
           toggleActions: 'play none none none',
           invalidateOnRefresh: true,
         },
@@ -930,17 +930,14 @@ const view = isDesktop
 
   const renderMobileView = (project, view, galleryIndex = 0) => {
     const content = getMobileView(project, view)
+    const fallbackPoster = project.media?.overview?.src || project.media?.gallery?.[0]?.src || null
 
     if (view === 'overview') {
       if (isDesktop) return null
-      const isProjectFocused = isActive && projects[activeIndex]?.id === project.id
       return (
         <ProjectOverviewVideo
-          video={project.media?.overviewVideo}
-          poster={project.media?.overview?.src}
-          alt={project.media?.overview?.alt || project.name}
-          isActive={isProjectFocused}
-          isOverviewTab={view === 'overview'}
+          poster={fallbackPoster}
+          alt={project.media?.overview?.alt || project.media?.gallery?.[0]?.alt || project.name}
         />
       )
     }
@@ -1028,7 +1025,7 @@ const view = isDesktop
           <ProjectVideoPlayer
             key={`mobile-video-${project.id}-${currentIdx}`}
             src={videoSrc}
-            poster={content.poster}
+            poster={content.poster || fallbackPoster}
             title={`${tp(project.id, 'name')} — ${deriveCleanVideoTitle(content)}`}
             isActiveTab={view === 'film' && isProjectFocused}
           />
@@ -1047,7 +1044,6 @@ const view = isDesktop
           )}
           <div className="project-placeholder-overlay">
             <p className="eyebrow text-ivory/70">{t('projects.filmLabel')}</p>
-            <span className="project-play-mark" aria-hidden="true" />
             <p className="font-display text-2xl text-ivory">{t('projects.filmComingSoon')}</p>
           </div>
         </div>
@@ -1063,18 +1059,15 @@ const view = isDesktop
 
   const renderDesktopView = (project, view, galleryIndex = 0) => {
   const content = getMobileView(project, view)
+  const fallbackPoster = project.media?.overview?.src || project.media?.gallery?.[0]?.src || null
 
   // Overview
   if (view === 'overview') {
     if (!isDesktop) return null
-    const isProjectFocused = isActive && projects[activeIndex]?.id === project.id
     return (
       <ProjectOverviewVideo
-        video={project.media?.overviewVideo}
-        poster={project.media?.overview?.src}
-        alt={project.media?.overview?.alt || project.name}
-        isActive={isProjectFocused}
-        isOverviewTab={view === 'overview'}
+        poster={fallbackPoster}
+        alt={project.media?.overview?.alt || project.media?.gallery?.[0]?.alt || project.name}
       />
     )
   }
@@ -1188,7 +1181,7 @@ const view = isDesktop
         <ProjectVideoPlayer
           key={`desktop-video-${project.id}-${currentIdx}`}
           src={videoSrc}
-          poster={content.poster}
+          poster={content.poster || fallbackPoster}
           title={`${tp(project.id, 'name')} — ${deriveCleanVideoTitle(content)}`}
           isActiveTab={view === 'film' && isProjectFocused}
         />
@@ -1210,11 +1203,6 @@ const view = isDesktop
           <p className="eyebrow text-ivory/70">
             {t('projects.filmLabel')}
           </p>
-
-          <span
-            className="project-play-mark"
-            aria-hidden="true"
-          />
 
           <p className="font-display text-2xl text-ivory">
             {t('projects.filmComingSoon')}
@@ -1247,13 +1235,13 @@ const view = isDesktop
         </div>
       </div>
 
-      <section id="projects" ref={containerRef} className="section-padding-x py-12 sm:py-16 md:py-24 lg:py-32 xl:py-40 bg-ivory">
+      <section id="projects" ref={containerRef} className="section-padding-x py-12 sm:py-16 md:py-16 lg:py-20 xl:py-24 bg-ivory">
         <div className="section-focus-wrapper w-full">
         <div className="container-base">
 
           {/* Section Introduction */}
-          <div className="projects-intro mb-10 md:mb-32">
-            <p className="projects-intro-text eyebrow mb-4 md:mb-6">
+          <div className="projects-intro mb-10 md:mb-14 lg:mb-16">
+            <p className="projects-intro-text eyebrow mb-4 md:mb-5">
               {t('projects.eyebrow')}
             </p>
             <h2 className="projects-intro-text display-heading text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl">
@@ -1262,7 +1250,7 @@ const view = isDesktop
           </div>
 
           {/* Project List */}
-          <div className="space-y-16 md:space-y-48">
+          <div className="space-y-16 md:space-y-24 lg:space-y-28">
             {projects.map((project, projectIndex) => {
               const activeIdx = activeMedia[project.id] || 0
 
@@ -1335,7 +1323,7 @@ const view = isDesktop
                   className="project-article relative scroll-mt-28"
                 >
                   {/* Chapter Transition Divider */}
-                  <div className="mb-6 md:mb-12 flex items-center gap-4">
+                  <div className="mb-6 md:mb-8 flex items-center gap-4">
                     <div className="overflow-hidden">
                       <span className="project-chapter-number font-display text-4xl md:text-7xl font-medium text-black/10 leading-none block">
                         {project.number || String(projectIndex + 1).padStart(2, '0')}

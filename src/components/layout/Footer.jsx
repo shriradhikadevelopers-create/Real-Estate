@@ -35,11 +35,11 @@ function Footer() {
   }
 
   return (
-    <footer id="footer" className="bg-black text-ivory section-padding-x py-12 md:py-20 lg:py-24 relative border-t border-ivory/10">
+    <footer id="footer" className="bg-black text-ivory section-padding-x py-12 md:py-14 lg:py-16 relative border-t border-ivory/10">
       <div className="section-focus-wrapper w-full">
         <div className="container-base">
           {/* Top Brand & Overview */}
-          <div className="mb-12 md:mb-16 pb-8 md:pb-12 border-b border-ivory/10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="mb-12 md:mb-10 pb-8 md:pb-8 border-b border-ivory/10 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="flex items-center gap-3.5 sm:gap-4">
               <img
                 src={logoIcon}
@@ -68,7 +68,7 @@ function Footer() {
           </div>
 
           {/* Info Grid: 4 Clean Columns */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-10 mb-16">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-10 mb-16 md:mb-10">
             {/* Column 1: Company Overview */}
             <div>
               <p className="eyebrow text-neutral/60 mb-4 tracking-[0.18em]">

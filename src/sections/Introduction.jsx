@@ -182,9 +182,9 @@ export default function Introduction() {
         if (context.conditions.reduceMotion) return
 
         const { isDesktop } = context.conditions
-        // Starts strictly after the Hero -> Introduction focus handoff completes
-        const startPos = isDesktop ? 'top 22%' : 'top 25%'
-        const endPos = isDesktop ? 'top 4%' : 'top 6%'
+        // On desktop, Introduction enters immediately without a Hero pin or focus dormancy
+        const startPos = isDesktop ? 'top 85%' : 'top 25%'
+        const endPos = isDesktop ? 'top 40%' : 'top 6%'
 
         const tl = gsap.timeline({
           scrollTrigger: {
@@ -354,7 +354,7 @@ export default function Introduction() {
           {/* Left: Scales ─────────────────────────────────────────── */}
           <div className="intro-scales-col">
 
-            <h2 className="intro-main-headline display-heading text-4xl sm:text-5xl md:text-5xl lg:text-6xl mb-12 lg:mb-16">
+            <h2 className="intro-main-headline display-heading text-4xl sm:text-5xl md:text-5xl lg:text-6xl mb-12 md:mb-6 lg:mb-8">
               {t('introduction.headline')}
             </h2>
 

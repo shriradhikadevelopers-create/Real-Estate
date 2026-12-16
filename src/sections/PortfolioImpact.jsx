@@ -238,16 +238,16 @@ function PortfolioImpact() {
   }
 
   return (
-    <section id="portfolio-impact" ref={containerRef} className="section-padding-x py-12 sm:py-16 md:py-24 lg:py-32 xl:py-40 bg-black text-ivory relative overflow-hidden">
+    <section id="portfolio-impact" ref={containerRef} className="section-padding-x py-12 sm:py-16 md:py-16 lg:py-20 xl:py-24 bg-black text-ivory relative overflow-hidden">
       <div className="section-focus-wrapper w-full relative z-20">
       <div className="container-base relative z-20">
         {/* Section Label */}
-        <p className="impact-eyebrow eyebrow mb-6 md:mb-12 text-neutral/70">
+        <p className="impact-eyebrow eyebrow mb-6 md:mb-8 text-neutral/70">
           {t('portfolioImpact.eyebrow')}
         </p>
 
         {/* Top divider */}
-        <div className="impact-top-divider w-full h-px bg-ivory/10 mb-10 md:mb-24" />
+        <div className="impact-top-divider w-full h-px bg-ivory/10 mb-10 md:mb-12 lg:mb-14" />
 
         {/* Statistics — Sequential focus grid */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-10 md:gap-8">

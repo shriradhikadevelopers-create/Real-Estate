@@ -228,9 +228,9 @@ export default function Philosophy({ isActive = false }) {
         if (context.conditions.reduceMotion) return
 
         const { isDesktop } = context.conditions
-        // Starts strictly after the Introduction -> Philosophy focus handoff completes
-        const startPos = isDesktop ? 'top 22%' : 'top 25%'
-        const endPos = isDesktop ? 'top 4%' : 'top 6%'
+        // Reveal early on desktop as Philosophy enters view; preserve mobile timing
+        const startPos = isDesktop ? 'top 75%' : 'top 25%'
+        const endPos = isDesktop ? 'top 35%' : 'top 6%'
 
         const tl = gsap.timeline({
           scrollTrigger: {

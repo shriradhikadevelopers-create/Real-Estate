@@ -83,11 +83,14 @@ export function useSectionFocus() {
           gsap.set(sections[0].wrapper, { opacity: 1, scale: 1, y: 0, transformOrigin: '50% 50%', pointerEvents: 'auto' })
         }
 
-        // All downstream sections start completely dormant / suppressed to prevent early peeking
-        for (let i = 1; i < sections.length; i++) {
+        // All downstream sections start dormant on mobile; on desktop keep Introduction (#1) un-suppressed
+        for (let i = isDesktop ? 2 : 1; i < sections.length; i++) {
           if (sections[i].wrapper) {
             gsap.set(sections[i].wrapper, { opacity: 0, scale: 0.96, y: 35, transformOrigin: '50% 50%', pointerEvents: 'none' })
           }
+        }
+        if (isDesktop && sections[1]?.wrapper) {
+          gsap.set(sections[1].wrapper, { opacity: 1, scale: 1, y: 0, transformOrigin: '50% 50%', pointerEvents: 'auto' })
         }
 
         document.documentElement.dataset.focusedSection = 'home'
@@ -101,13 +104,34 @@ export function useSectionFocus() {
             continue
           }
 
+          // On desktop, keep Hero (#home) visually static and let Introduction's own reveal handle its entry
+          if (isDesktop && i === 0) {
+            ScrollTrigger.create({
+              id: `focus-handoff-${currentSection.id}-${nextSection.id}`,
+              trigger: nextSection.el,
+              start: 'top 75%',
+              end: 'bottom 25%',
+              invalidateOnRefresh: true,
+              onEnter: () => {
+                document.documentElement.dataset.focusedSection = nextSection.id
+              },
+              onEnterBack: () => {
+                document.documentElement.dataset.focusedSection = nextSection.id
+              },
+              onLeaveBack: () => {
+                document.documentElement.dataset.focusedSection = currentSection.id
+              },
+            })
+            continue
+          }
+
           const isLastPair = i === sections.length - 2 // contact -> footer
           // Focus handoff travel begins as nextSection arrives at the viewport threshold
           const startPos = isDesktop ? 'top 100%' : 'top 100%'
           // Handoff completes when nextSection reaches its prime visual focus position
           const endPos = isLastPair
             ? 'bottom bottom'
-            : (isDesktop ? 'top 22%' : 'top 25%')
+            : (isDesktop ? 'top 45%' : 'top 25%')
 
           const tl = gsap.timeline({
             scrollTrigger: {
@@ -122,7 +146,7 @@ export function useSectionFocus() {
 
                 // Phase 1: Departing Section A recedes into depth without disappearing (0.0 -> 0.50)
                 if (currentSection.wrapper && self.isActive) {
-                  if (i > 0 && window.scrollY <= 100) {
+                  if (((!isDesktop && i > 0) || (isDesktop && i > 1)) && window.scrollY <= 100) {
                     gsap.set(currentSection.wrapper, { opacity: 0, scale: 0.95, y: 50, pointerEvents: 'none' })
                     return
                   }
@@ -162,7 +186,7 @@ export function useSectionFocus() {
               },
               onLeaveBack: () => {
                 if (currentSection.wrapper) {
-                  if (i === 0) {
+                  if (i === 0 || (isDesktop && i === 1)) {
                     gsap.set(currentSection.wrapper, { opacity: 1, scale: 1, y: 0, pointerEvents: 'auto' })
                   } else {
                     const isFarAbove = currentSection.el
@@ -182,13 +206,13 @@ export function useSectionFocus() {
             },
           })
 
-          // Phase 2: Entering Section B emerges and takes over visual dominance (0.10 -> 0.70)
-          // Explicitly set 0 at time 0 so rewind guarantees dormancy even before tween start
+          // Phase 2: Entering Section B emerges and takes over visual dominance
+          // On desktop, begin emerging immediately at 0 so entering sections do not sit blank at the bottom edge
           tl.set(nextSection.wrapper, { opacity: 0, scale: 0.95, y: 35 }, 0)
           tl.to(
             nextSection.wrapper,
-            { opacity: 1, scale: 1, y: 0, duration: 0.60, ease: 'power1.inOut' },
-            0.10
+            { opacity: 1, scale: 1, y: 0, duration: isDesktop ? 0.70 : 0.60, ease: 'power1.inOut' },
+            isDesktop ? 0 : 0.10
           )
 
           // Phase 3: Hold Section B as the ONLY dominant visual composition before opening begins (0.70 -> 1.0)
@@ -225,6 +249,7 @@ export function useSectionFocus() {
         }
 
         // Dedicated Top/Hero Sentinel Trigger to guarantee Hero focus and downstream dormancy on reverse scroll to top
+        const sentinelStartIdx = isDesktop ? 2 : 1
         ScrollTrigger.create({
           id: 'focus-top-sentinel',
           trigger: sections[0].el || document.body,
@@ -235,7 +260,10 @@ export function useSectionFocus() {
             if (sections[0].wrapper) {
               gsap.set(sections[0].wrapper, { opacity: 1, scale: 1, y: 0, pointerEvents: 'auto' })
             }
-            for (let j = 1; j < sections.length; j++) {
+            if (isDesktop && sections[1]?.wrapper) {
+              gsap.set(sections[1].wrapper, { opacity: 1, scale: 1, y: 0, pointerEvents: 'auto' })
+            }
+            for (let j = sentinelStartIdx; j < sections.length; j++) {
               if (sections[j].wrapper) {
                 gsap.set(sections[j].wrapper, { opacity: 0, scale: 0.95, y: 50, pointerEvents: 'none' })
               }
@@ -247,7 +275,10 @@ export function useSectionFocus() {
               if (sections[0].wrapper) {
                 gsap.set(sections[0].wrapper, { opacity: 1, scale: 1, y: 0, pointerEvents: 'auto' })
               }
-              for (let j = 1; j < sections.length; j++) {
+              if (isDesktop && sections[1]?.wrapper) {
+                gsap.set(sections[1].wrapper, { opacity: 1, scale: 1, y: 0, pointerEvents: 'auto' })
+              }
+              for (let j = sentinelStartIdx; j < sections.length; j++) {
                 if (sections[j].wrapper) {
                   gsap.set(sections[j].wrapper, { opacity: 0, scale: 0.95, y: 50, pointerEvents: 'none' })
                 }
@@ -262,7 +293,10 @@ export function useSectionFocus() {
             if (sections[0].wrapper) {
               gsap.set(sections[0].wrapper, { opacity: 1, scale: 1, y: 0, pointerEvents: 'auto' })
             }
-            for (let j = 1; j < sections.length; j++) {
+            if (isDesktop && sections[1]?.wrapper) {
+              gsap.set(sections[1].wrapper, { opacity: 1, scale: 1, y: 0, pointerEvents: 'auto' })
+            }
+            for (let j = sentinelStartIdx; j < sections.length; j++) {
               if (sections[j].wrapper) {
                 gsap.set(sections[j].wrapper, { opacity: 0, scale: 0.95, y: 50, pointerEvents: 'none' })
               }

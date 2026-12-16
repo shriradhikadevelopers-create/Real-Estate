@@ -1,18 +1,21 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { useTranslation } from '../../hooks/useTranslation'
-import { getAudioEnabled, setAudioEnabled } from '../../utils/videoResolver'
+import {
+  getAudioEnabled,
+  setAudioEnabled,
+  VIDEO_PLAY_EVENT,
+  broadcastVideoPlay,
+  releaseVideoElement,
+} from '../../utils/videoResolver'
 
 /**
  * ProjectVideoPlayer
  *
- * Clean, responsive video player for the Project Video ("film") section.
- * Features:
- * - Dynamic native controls on desktop hover (auto-hides after 3s inactivity while playing).
- * - Tap to access native controls on mobile.
- * - Unblocked native controls: zero invisible overlays intercepting clicks.
- * - Maintains intrinsic 16:9 widescreen aspect ratio without distortion.
- * - Zero black letterbox bars, zero borders, zero outlines, zero background frames.
- * - Automatically pauses playback when switching tabs or navigating away.
+ * Strict click-to-load player for the Project Video ("film") tab:
+ * - Renders only the poster preview and Play button until the visitor clicks Play.
+ * - Opening the Video tab or switching films never attaches src or triggers network requests.
+ * - Cleans up playback, removes src, and calls load() on close, tab switch,
+ *   project deactivation, scroll-away, film change, or unmount.
  */
 export default function ProjectVideoPlayer({
   src,
@@ -23,14 +26,17 @@ export default function ProjectVideoPlayer({
 }) {
   const { t } = useTranslation()
   const videoRef = useRef(null)
+  const activeVideoNodeRef = useRef(null)
   const containerRef = useRef(null)
   const hideControlsTimerRef = useRef(null)
+  const wasActiveTabRef = useRef(isActiveTab)
+  const wasIntersectingRef = useRef(false)
 
+  const [hasRequestedPlay, setHasRequestedPlay] = useState(false)
   const [isPlaying, setIsPlaying] = useState(false)
-  const [showControls, setShowControls] = useState(true) // Visible initially so user sees play control
+  const [showControls, setShowControls] = useState(true)
   const [hasError, setHasError] = useState(false)
 
-  // Auto-hide controls helper
   const scheduleHideControls = useCallback(() => {
     if (hideControlsTimerRef.current) {
       clearTimeout(hideControlsTimerRef.current)
@@ -43,139 +49,166 @@ export default function ProjectVideoPlayer({
     }
   }, [])
 
-  // Synchronize playback with active tab and selected video source
+  const stopAndRelease = useCallback(() => {
+    if (hideControlsTimerRef.current) {
+      clearTimeout(hideControlsTimerRef.current)
+      hideControlsTimerRef.current = null
+    }
+    releaseVideoElement(videoRef.current)
+    wasIntersectingRef.current = false
+    setHasRequestedPlay(false)
+    setIsPlaying(false)
+    setShowControls(true)
+  }, [])
+
+  // Reset and release when film src changes (requires fresh explicit Play click)
   useEffect(() => {
+    setHasError(false)
+    return () => {
+      releaseVideoElement(videoRef.current || activeVideoNodeRef.current)
+      activeVideoNodeRef.current = null
+      wasIntersectingRef.current = false
+      setHasRequestedPlay(false)
+      setIsPlaying(false)
+    }
+  }, [src])
+
+  // Start playback only after visitor explicitly clicks Play
+  useEffect(() => {
+    if (!hasRequestedPlay || !src || hasError) return
     let cancelled = false
     const video = videoRef.current
-    if (!video || !src || hasError) return
+    if (!video) return
 
-    if (isActiveTab) {
-      // Sound enabled by default per userAudioEnabled preference
-      const wantsSound = getAudioEnabled()
-      video.muted = !wantsSound
-      video.volume = 1
+    const wantsSound = getAudioEnabled()
+    video.muted = !wantsSound
+    video.volume = 1
 
-      // Mutual exclusion: pause all other videos before starting
-      document.querySelectorAll('video').forEach((v) => {
-        if (v !== video && !v.paused) {
-          v.pause()
-        }
-      })
+    broadcastVideoPlay(video)
 
-      const playPromise = video.play()
-      if (playPromise !== undefined) {
-        playPromise
-          .then(() => {
-            if (cancelled) return
-            setIsPlaying(true)
-            scheduleHideControls()
-          })
-          .catch((err) => {
-            if (cancelled) return
-            if (err.name === 'NotAllowedError') {
-              // Retry playback muted when unmuted autoplay is blocked by browser policy
-              video.muted = true
-              const retryPromise = video.play()
-              if (retryPromise !== undefined) {
-                retryPromise
-                  .then(() => {
-                    if (cancelled) return
-                    setIsPlaying(true)
-                    scheduleHideControls()
-                  })
-                  .catch(() => {
-                    if (cancelled) return
-                    setIsPlaying(false)
-                    setShowControls(true)
-                  })
-              } else {
-                setIsPlaying(true)
-                scheduleHideControls()
-              }
-            } else if (err.name !== 'AbortError') {
-              setIsPlaying(false)
-              setShowControls(true)
+    const playPromise = video.play()
+    if (playPromise !== undefined) {
+      playPromise
+        .then(() => {
+          if (cancelled) return
+          setIsPlaying(true)
+          scheduleHideControls()
+        })
+        .catch((err) => {
+          if (cancelled) return
+          if (err.name === 'NotAllowedError') {
+            video.muted = true
+            const retryPromise = video.play()
+            if (retryPromise !== undefined) {
+              retryPromise
+                .then(() => {
+                  if (cancelled) return
+                  setIsPlaying(true)
+                  scheduleHideControls()
+                })
+                .catch(() => {
+                  if (cancelled) return
+                  setIsPlaying(false)
+                  setShowControls(true)
+                })
+            } else {
+              setIsPlaying(true)
+              scheduleHideControls()
             }
-          })
-      }
-    } else {
-      if (!video.paused) {
-        video.pause()
-      }
-      setIsPlaying(false)
-      setShowControls(true)
+          } else if (err.name !== 'AbortError') {
+            setIsPlaying(false)
+            setShowControls(true)
+          }
+        })
     }
 
     return () => {
       cancelled = true
     }
-  }, [isActiveTab, src, hasError, scheduleHideControls])
+  }, [hasRequestedPlay, src, hasError, scheduleHideControls])
 
-  // Auto-pause when scrolled out of viewport
+  // Release video when project/tab transitions from active -> inactive
   useEffect(() => {
+    const deactivated = wasActiveTabRef.current && !isActiveTab
+    wasActiveTabRef.current = isActiveTab
+
+    if (hasRequestedPlay && deactivated) {
+      stopAndRelease()
+    }
+  }, [isActiveTab, hasRequestedPlay, stopAndRelease])
+
+  // Release video when scrolled out of viewport while playing
+  useEffect(() => {
+    if (!hasRequestedPlay) return
     const el = containerRef.current
     if (!el || typeof IntersectionObserver === 'undefined') return
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting) {
-          const video = videoRef.current
-          if (video && !video.paused) {
-            video.pause()
-            setIsPlaying(false)
-            setShowControls(true)
-          }
+        if (entry.isIntersecting) {
+          wasIntersectingRef.current = true
+        } else if (wasIntersectingRef.current) {
+          stopAndRelease()
         }
       },
-      { threshold: 0.15 }
+      { threshold: 0.1 }
     )
 
     observer.observe(el)
     return () => observer.disconnect()
-  }, [])
+  }, [hasRequestedPlay, stopAndRelease])
+
+  // Release if another video starts playing
+  useEffect(() => {
+    if (!hasRequestedPlay) return
+    const handleOtherVideoPlay = (event) => {
+      if (event.detail?.activeVideoEl && event.detail.activeVideoEl !== videoRef.current) {
+        stopAndRelease()
+      }
+    }
+    window.addEventListener(VIDEO_PLAY_EVENT, handleOtherVideoPlay)
+    return () => window.removeEventListener(VIDEO_PLAY_EVENT, handleOtherVideoPlay)
+  }, [hasRequestedPlay, stopAndRelease])
 
   // Cleanup on unmount
   useEffect(() => {
-    const video = videoRef.current
     return () => {
-      if (video && !video.paused) {
-        video.pause()
-      }
       if (hideControlsTimerRef.current) {
         clearTimeout(hideControlsTimerRef.current)
       }
+      releaseVideoElement(videoRef.current || activeVideoNodeRef.current)
+      activeVideoNodeRef.current = null
     }
   }, [])
 
-  // Desktop Hover Handlers
   const handlePointerEnter = useCallback(() => {
+    if (!hasRequestedPlay) return
     setShowControls(true)
     scheduleHideControls()
-  }, [scheduleHideControls])
+  }, [hasRequestedPlay, scheduleHideControls])
 
   const handlePointerMove = useCallback(() => {
+    if (!hasRequestedPlay) return
     setShowControls(true)
     scheduleHideControls()
-  }, [scheduleHideControls])
+  }, [hasRequestedPlay, scheduleHideControls])
 
   const handlePointerLeave = useCallback(() => {
     if (hideControlsTimerRef.current) {
       clearTimeout(hideControlsTimerRef.current)
     }
     const video = videoRef.current
-    // Only hide if playing; when paused, leave controls visible
     if (video && !video.paused) {
       setShowControls(false)
     }
   }, [])
 
-  // Click & Mobile Tap Handlers
   const handleInteraction = useCallback(() => {
+    if (!hasRequestedPlay) return
     setShowControls(true)
     scheduleHideControls()
-  }, [scheduleHideControls])
+  }, [hasRequestedPlay, scheduleHideControls])
 
-  // Track volume changes to remember user's sound preference
   const handleVolumeChange = useCallback((e) => {
     const v = e.currentTarget
     if (!v.muted && v.volume > 0) {
@@ -184,6 +217,14 @@ export default function ProjectVideoPlayer({
       setAudioEnabled(false)
     }
   }, [])
+
+  const handleExplicitPlay = useCallback((e) => {
+    e.stopPropagation()
+    if (!src) return
+    setHasError(false)
+    setShowControls(true)
+    setHasRequestedPlay(true)
+  }, [src])
 
   return (
     <div
@@ -195,33 +236,7 @@ export default function ProjectVideoPlayer({
       onTouchStart={handleInteraction}
       className={`project-video-container relative w-full h-full bg-transparent overflow-hidden select-none border-0 outline-none ${className}`}
     >
-      {!hasError ? (
-        <video
-          ref={videoRef}
-          src={src}
-          poster={poster || undefined}
-          playsInline
-          preload="metadata"
-          controls={showControls}
-          controlsList="nodownload"
-          onVolumeChange={handleVolumeChange}
-          onPlay={() => {
-            document.querySelectorAll('video').forEach((v) => {
-              if (v !== videoRef.current && !v.paused) {
-                v.pause()
-              }
-            })
-            setIsPlaying(true)
-            scheduleHideControls()
-          }}
-          onPause={() => {
-            setIsPlaying(false)
-            setShowControls(true)
-          }}
-          onError={() => setHasError(true)}
-          className="w-full h-full object-contain bg-transparent border-0 outline-none rounded-none"
-        />
-      ) : (
+      {hasError ? (
         <div className="relative w-full h-full overflow-hidden flex items-center justify-center bg-black/90 text-ivory select-none">
           {poster && (
             <img
@@ -243,6 +258,57 @@ export default function ProjectVideoPlayer({
             </p>
           </div>
         </div>
+      ) : !hasRequestedPlay ? (
+        <div className="relative w-full h-full overflow-hidden flex items-center justify-center bg-[#131312] text-ivory select-none">
+          {poster && (
+            <img
+              src={poster}
+              alt={title || 'Project Film'}
+              className="absolute inset-0 w-full h-full object-cover filter brightness-[0.62]"
+            />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-black/20 pointer-events-none" aria-hidden="true" />
+          <button
+            type="button"
+            onClick={handleExplicitPlay}
+            aria-label={`Play ${title || 'project film'}`}
+            className="relative z-20 w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-black/65 hover:bg-black/85 text-ivory flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 shadow-2xl cursor-pointer border border-ivory/25 backdrop-blur-sm"
+          >
+            <svg className="w-7 h-7 sm:w-8 sm:h-8 translate-x-0.5 fill-current" viewBox="0 0 24 24">
+              <path d="M8 5v14l11-7z" />
+            </svg>
+          </button>
+        </div>
+      ) : (
+        <video
+          ref={(node) => {
+            videoRef.current = node
+            if (node) activeVideoNodeRef.current = node
+          }}
+          src={src}
+          poster={poster || undefined}
+          playsInline
+          preload="metadata"
+          controls={showControls}
+          controlsList="nodownload"
+          onVolumeChange={handleVolumeChange}
+          onPlay={() => {
+            broadcastVideoPlay(videoRef.current)
+            setIsPlaying(true)
+            scheduleHideControls()
+          }}
+          onPause={() => {
+            setIsPlaying(false)
+            setShowControls(true)
+          }}
+          onError={() => {
+            releaseVideoElement(videoRef.current)
+            setHasError(true)
+            setHasRequestedPlay(false)
+            setIsPlaying(false)
+          }}
+          className="w-full h-full object-contain bg-transparent border-0 outline-none rounded-none"
+        />
       )}
     </div>
   )
