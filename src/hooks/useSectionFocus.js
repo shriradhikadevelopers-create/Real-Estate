@@ -70,6 +70,15 @@ export function useSectionFocus() {
       },
       (context) => {
         const { isDesktop } = context.conditions
+        const recedingOpacity = RECEDING_OPACITY
+        const recedingScale = isDesktop ? 1 : RECEDING_SCALE
+        const recedingY = isDesktop ? 0 : RECEDING_Y
+        const dormantScale = isDesktop ? 1 : 0.96
+        const dormantY = isDesktop ? 0 : 35
+        const dormantOutScale = isDesktop ? 1 : 0.95
+        const dormantOutY = isDesktop ? 0 : 50
+        const enterFromScale = isDesktop ? 1 : 0.95
+        const enterFromY = isDesktop ? 0 : 35
 
         // Collect elements and wrappers
         const sections = SECTION_IDS.map((id) => {
@@ -86,7 +95,7 @@ export function useSectionFocus() {
         // All downstream sections start dormant on mobile; on desktop keep Introduction (#1) un-suppressed
         for (let i = isDesktop ? 2 : 1; i < sections.length; i++) {
           if (sections[i].wrapper) {
-            gsap.set(sections[i].wrapper, { opacity: 0, scale: 0.96, y: 35, transformOrigin: '50% 50%', pointerEvents: 'none' })
+            gsap.set(sections[i].wrapper, { opacity: 0, scale: dormantScale, y: dormantY, transformOrigin: '50% 50%', pointerEvents: 'none' })
           }
         }
         if (isDesktop && sections[1]?.wrapper) {
@@ -147,19 +156,19 @@ export function useSectionFocus() {
                 // Phase 1: Departing Section A recedes into depth without disappearing (0.0 -> 0.50)
                 if (currentSection.wrapper && self.isActive) {
                   if (((!isDesktop && i > 0) || (isDesktop && i > 1)) && window.scrollY <= 100) {
-                    gsap.set(currentSection.wrapper, { opacity: 0, scale: 0.95, y: 50, pointerEvents: 'none' })
+                    gsap.set(currentSection.wrapper, { opacity: 0, scale: dormantOutScale, y: dormantOutY, pointerEvents: 'none' })
                     return
                   }
                   if (p <= 0.50) {
                     const t = p / 0.50
                     // smooth power1.inOut curve
                     const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2
-                    const op = 1 - (1 - RECEDING_OPACITY) * eased
-                    const sc = 1 - (1 - RECEDING_SCALE) * eased
-                    const yVal = RECEDING_Y * eased
+                    const op = 1 - (1 - recedingOpacity) * eased
+                    const sc = 1 - (1 - recedingScale) * eased
+                    const yVal = recedingY * eased
                     gsap.set(currentSection.wrapper, { opacity: op, scale: sc, y: yVal })
                   } else {
-                    gsap.set(currentSection.wrapper, { opacity: RECEDING_OPACITY, scale: RECEDING_SCALE, y: RECEDING_Y })
+                    gsap.set(currentSection.wrapper, { opacity: recedingOpacity, scale: recedingScale, y: recedingY })
                   }
                 }
 
@@ -178,7 +187,7 @@ export function useSectionFocus() {
               },
               onLeave: () => {
                 if (currentSection.wrapper) {
-                  gsap.set(currentSection.wrapper, { opacity: RECEDING_OPACITY, scale: RECEDING_SCALE, y: RECEDING_Y, pointerEvents: 'none' })
+                  gsap.set(currentSection.wrapper, { opacity: recedingOpacity, scale: recedingScale, y: recedingY, pointerEvents: 'none' })
                 }
                 if (nextSection.wrapper) {
                   gsap.set(nextSection.wrapper, { opacity: 1, scale: 1, y: 0, pointerEvents: 'auto' })
@@ -193,14 +202,14 @@ export function useSectionFocus() {
                       ? window.scrollY < currentSection.el.offsetTop - window.innerHeight * 0.9
                       : window.scrollY <= 100
                     if (isFarAbove || window.scrollY <= 100) {
-                      gsap.set(currentSection.wrapper, { opacity: 0, scale: 0.95, y: 50, pointerEvents: 'none' })
+                      gsap.set(currentSection.wrapper, { opacity: 0, scale: dormantOutScale, y: dormantOutY, pointerEvents: 'none' })
                     } else {
                       gsap.set(currentSection.wrapper, { opacity: 1, scale: 1, y: 0, pointerEvents: 'auto' })
                     }
                   }
                 }
                 if (nextSection.wrapper) {
-                  gsap.set(nextSection.wrapper, { opacity: 0, scale: 0.95, y: 50, pointerEvents: 'none' })
+                  gsap.set(nextSection.wrapper, { opacity: 0, scale: dormantOutScale, y: dormantOutY, pointerEvents: 'none' })
                 }
               },
             },
@@ -208,7 +217,7 @@ export function useSectionFocus() {
 
           // Phase 2: Entering Section B emerges and takes over visual dominance
           // On desktop, begin emerging immediately at 0 so entering sections do not sit blank at the bottom edge
-          tl.set(nextSection.wrapper, { opacity: 0, scale: 0.95, y: 35 }, 0)
+          tl.set(nextSection.wrapper, { opacity: 0, scale: enterFromScale, y: enterFromY }, 0)
           tl.to(
             nextSection.wrapper,
             { opacity: 1, scale: 1, y: 0, duration: isDesktop ? 0.70 : 0.60, ease: 'power1.inOut' },
@@ -265,7 +274,7 @@ export function useSectionFocus() {
             }
             for (let j = sentinelStartIdx; j < sections.length; j++) {
               if (sections[j].wrapper) {
-                gsap.set(sections[j].wrapper, { opacity: 0, scale: 0.95, y: 50, pointerEvents: 'none' })
+                gsap.set(sections[j].wrapper, { opacity: 0, scale: dormantOutScale, y: dormantOutY, pointerEvents: 'none' })
               }
             }
           },
@@ -280,7 +289,7 @@ export function useSectionFocus() {
               }
               for (let j = sentinelStartIdx; j < sections.length; j++) {
                 if (sections[j].wrapper) {
-                  gsap.set(sections[j].wrapper, { opacity: 0, scale: 0.95, y: 50, pointerEvents: 'none' })
+                  gsap.set(sections[j].wrapper, { opacity: 0, scale: dormantOutScale, y: dormantOutY, pointerEvents: 'none' })
                 }
               }
             }
@@ -298,7 +307,7 @@ export function useSectionFocus() {
             }
             for (let j = sentinelStartIdx; j < sections.length; j++) {
               if (sections[j].wrapper) {
-                gsap.set(sections[j].wrapper, { opacity: 0, scale: 0.95, y: 50, pointerEvents: 'none' })
+                gsap.set(sections[j].wrapper, { opacity: 0, scale: dormantOutScale, y: dormantOutY, pointerEvents: 'none' })
               }
             }
           }

@@ -400,7 +400,7 @@ function Vision() {
                         src={item.image}
                         alt={item.name}
                         className={`w-full h-full object-cover transition-transform duration-500 ease-out origin-center ${
-                          isActive ? 'scale-100' : 'scale-105'
+                          isActive ? 'scale-100' : 'scale-[1.02]'
                         }`}
                         loading="eager"
                         decoding="async"
@@ -488,70 +488,85 @@ function Vision() {
               </div>
             </div>
 
-            {/* Right Panel: Dynamic Project Information */}
+            {/* Right Panel: Dynamic Project Information (CSS Grid stack locks panel height & anchors CTA across all slides/languages) */}
             <div className="md:col-span-5 lg:col-span-4 flex flex-col justify-between py-1 min-h-[220px] sm:min-h-[260px]">
-              <div key={currentProject.id} className="space-y-3 sm:space-y-4 transition-opacity duration-300">
-                {/* Category */}
-                <p className="font-body text-xs tracking-[0.18em] uppercase text-accent font-medium">
-                  {currentProject.category}
-                </p>
-
-                {/* Project Name (Clickable link to project details) */}
-                <h3 className="font-display text-3xl sm:text-4xl lg:text-5xl text-black font-medium tracking-tight leading-tight">
-                  <a
-                    href={`#project-${currentProject.id}`}
-                    onClick={(e) => handleNavigate(currentProject.id, e)}
-                    className="hover:text-accent focus-visible:text-accent transition-colors duration-200 outline-none focus-visible:underline decoration-1 underline-offset-4 cursor-pointer inline-block"
-                    aria-label={`View ${currentProject.name} project details`}
-                  >
-                    {currentProject.name}
-                  </a>
-                </h3>
-
-                {/* Location (Internal link to project's Location section) */}
-                <div className="font-body text-xs tracking-[0.14em] uppercase text-neutral flex items-center gap-1.5">
-                  <svg
-                    className="w-3.5 h-3.5 text-accent/80 shrink-0"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    aria-hidden="true"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                    />
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                    />
-                  </svg>
-                  <a
-                    href={`#project-${currentProject.id}-location`}
-                    onClick={(e) => handleNavigateLocation(currentProject.id, e)}
-                    className="hover:text-black focus-visible:text-black transition-colors duration-200 outline-none group/loc inline-flex items-center gap-1 cursor-pointer"
-                    aria-label={`View ${currentProject.name} location section`}
-                    title={`View ${currentProject.name} location section`}
-                  >
-                    <span className="border-b border-neutral/40 group-hover/loc:border-black transition-colors">
-                      {currentProject.location}
-                    </span>
-                    <span
-                      aria-hidden="true"
-                      className="text-[10px] text-accent opacity-80 group-hover/loc:opacity-100 group-hover/loc:translate-x-0.5 group-hover/loc:-translate-y-0.5 transition-all"
+              <div className="grid">
+                {carouselProjects.map((item, idx) => {
+                  const isActive = idx === currentIndex
+                  return (
+                    <div
+                      key={item.id}
+                      aria-hidden={!isActive}
+                      className={`col-start-1 row-start-1 space-y-3 sm:space-y-4 transition-opacity duration-500 ease-out ${
+                        isActive ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none select-none'
+                      }`}
                     >
-                      →
-                    </span>
-                  </a>
-                </div>
+                      {/* Category */}
+                      <p className="font-body text-xs tracking-[0.18em] uppercase text-accent font-medium">
+                        {item.category}
+                      </p>
 
-                {/* Description */}
-                <p className="body-copy text-sm sm:text-base text-black/80 leading-relaxed pt-1">
-                  {currentProject.description}
-                </p>
+                      {/* Project Name (Clickable link to project details) */}
+                      <h3 className="font-display text-3xl sm:text-4xl lg:text-5xl text-black font-medium tracking-tight leading-tight">
+                        <a
+                          href={`#project-${item.id}`}
+                          onClick={(e) => handleNavigate(item.id, e)}
+                          tabIndex={isActive ? undefined : -1}
+                          className="hover:text-accent focus-visible:text-accent transition-colors duration-200 outline-none focus-visible:underline decoration-1 underline-offset-4 cursor-pointer inline-block"
+                          aria-label={`View ${item.name} project details`}
+                        >
+                          {item.name}
+                        </a>
+                      </h3>
+
+                      {/* Location (Internal link to project's Location section) */}
+                      <div className="font-body text-xs tracking-[0.14em] uppercase text-neutral flex items-center gap-1.5">
+                        <svg
+                          className="w-3.5 h-3.5 text-accent/80 shrink-0"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          aria-hidden="true"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+                          />
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                          />
+                        </svg>
+                        <a
+                          href={`#project-${item.id}-location`}
+                          onClick={(e) => handleNavigateLocation(item.id, e)}
+                          tabIndex={isActive ? undefined : -1}
+                          className="hover:text-black focus-visible:text-black transition-colors duration-200 outline-none group/loc inline-flex items-center gap-1 cursor-pointer"
+                          aria-label={`View ${item.name} location section`}
+                          title={`View ${item.name} location section`}
+                        >
+                          <span className="border-b border-neutral/40 group-hover/loc:border-black transition-colors">
+                            {item.location}
+                          </span>
+                          <span
+                            aria-hidden="true"
+                            className="text-[10px] text-accent opacity-80 group-hover/loc:opacity-100 group-hover/loc:translate-x-0.5 group-hover/loc:-translate-y-0.5 transition-all"
+                          >
+                            →
+                          </span>
+                        </a>
+                      </div>
+
+                      {/* Description */}
+                      <p className="body-copy text-sm sm:text-base text-black/80 leading-relaxed pt-1">
+                        {item.description}
+                      </p>
+                    </div>
+                  )
+                })}
               </div>
 
               {/* Explore Project CTA Link */}

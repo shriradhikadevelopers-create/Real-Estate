@@ -275,6 +275,147 @@ const [isTransitioning, setIsTransitioning] = useState(false)
     }
   }, [])
 
+  const renderDesktopPartnerBody = (partner, index, isInteractive = true) => (
+    <>
+      {/* Partner counter */}
+      <div className="flex items-center gap-4">
+        <span className="font-mono text-xs tracking-[0.2em] uppercase text-neutral/80">
+          {String(index + 1).padStart(2, '0')} / {String(partners.length).padStart(2, '0')}
+        </span>
+      </div>
+
+      {/* Partner name */}
+      <div>
+        <h3 className="font-display text-4xl sm:text-5xl md:text-5xl lg:text-6xl text-black leading-tight tracking-tight mb-2">
+          {tp(partner.id, 'name') !== `partners.p${partner.id}.name`
+            ? tp(partner.id, 'name')
+            : partner.name}
+        </h3>
+
+        {/* Designation */}
+        <p className="font-body text-xs md:text-sm tracking-[0.16em] uppercase text-accent font-medium mb-1.5">
+          {tp(partner.id, 'designation') !== `partners.p${partner.id}.designation`
+            ? tp(partner.id, 'designation')
+            : partner.designation}
+        </p>
+
+        {/* Experience */}
+        <p className="font-body text-xs tracking-[0.15em] uppercase text-neutral/80 font-medium pb-2 border-b border-neutral/15">
+          {tp(partner.id, 'experience') !== `partners.p${partner.id}.experience`
+            ? tp(partner.id, 'experience')
+            : partner.experience}
+        </p>
+      </div>
+
+      {/* Biography */}
+      <div className="body-copy max-w-lg text-sm md:text-[15px] leading-relaxed text-black/80 space-y-2.5 pt-1">
+        {(tp(partner.id, 'description') !== `partners.p${partner.id}.description`
+          ? tp(partner.id, 'description')
+          : partner.description)
+          .split('\n\n')
+          .map((paragraph, pIdx) => (
+            <p key={pIdx}>{paragraph}</p>
+          ))}
+      </div>
+
+      {/* Key Qualities */}
+      <div className="pt-3 border-t border-neutral/20 space-y-2">
+        <p className="eyebrow text-[10px] tracking-widest text-neutral/60 uppercase">
+          {t('partners.qualitiesHeading')}
+        </p>
+        <div className="space-y-1.5">
+          {getPartnerQualities(partner.id).map((quality, qIdx) => (
+            <div key={qIdx} className="flex items-start gap-2 text-xs leading-snug">
+              <span className="text-accent text-xs select-none shrink-0 mt-0.5" aria-hidden="true">—</span>
+              <div className="space-y-0.5">
+                <span className="font-body font-semibold text-black">{quality.title}: </span>
+                <span className="font-body text-neutral/70">{quality.description}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Navigation controls */}
+      <div className="flex items-center gap-6 pt-6 border-t border-neutral/20">
+        {isInteractive ? (
+          <>
+            <button
+              onClick={handlePrevious}
+              disabled={isTransitioning}
+              className="cta-link disabled:opacity-40 disabled:cursor-not-allowed"
+              aria-label="Previous partner"
+            >
+              {t('partners.previous')}
+            </button>
+            <button
+              onClick={handleNext}
+              disabled={isTransitioning}
+              className="cta-link disabled:opacity-40 disabled:cursor-not-allowed"
+              aria-label="Next partner"
+            >
+              {t('partners.next')}
+            </button>
+          </>
+        ) : (
+          <>
+            <span className="cta-link">{t('partners.previous')}</span>
+            <span className="cta-link">{t('partners.next')}</span>
+          </>
+        )}
+      </div>
+    </>
+  )
+
+  const renderMobilePartnerBody = (partner) => (
+    <>
+      <div>
+        <h3 className="font-display text-2xl sm:text-3xl text-black leading-tight mb-1">
+          {tp(partner.id, 'name') !== `partners.p${partner.id}.name`
+            ? tp(partner.id, 'name')
+            : partner.name}
+        </h3>
+        <p className="font-body text-xs tracking-[0.16em] uppercase text-accent font-medium mb-1">
+          {tp(partner.id, 'designation') !== `partners.p${partner.id}.designation`
+            ? tp(partner.id, 'designation')
+            : partner.designation}
+        </p>
+        <p className="font-body text-[11px] tracking-[0.14em] uppercase text-neutral/80 font-medium pb-2 border-b border-neutral/15">
+          {tp(partner.id, 'experience') !== `partners.p${partner.id}.experience`
+            ? tp(partner.id, 'experience')
+            : partner.experience}
+        </p>
+      </div>
+
+      <div className="body-copy text-xs sm:text-sm leading-relaxed text-black/80 space-y-2 pt-1">
+        {(tp(partner.id, 'description') !== `partners.p${partner.id}.description`
+          ? tp(partner.id, 'description')
+          : partner.description)
+          .split('\n\n')
+          .map((paragraph, pIdx) => (
+            <p key={pIdx}>{paragraph}</p>
+          ))}
+      </div>
+
+      {/* Qualities */}
+      <div className="pt-3 border-t border-neutral/20 space-y-2">
+        <p className="eyebrow text-[9px] tracking-widest text-neutral/60 uppercase">
+          {t('partners.qualitiesHeading')}
+        </p>
+        <div className="space-y-1.5">
+          {getPartnerQualities(partner.id).map((quality, qIdx) => (
+            <div key={qIdx} className="flex items-start gap-1.5 text-[11px] sm:text-xs leading-snug">
+              <span className="text-accent text-[11px] select-none shrink-0 mt-0.5" aria-hidden="true">—</span>
+              <div>
+                <span className="font-semibold text-black">{quality.title}: </span>
+                <span className="text-neutral/70">{quality.description}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </>
+  )
 
   return (
     <section
@@ -300,86 +441,21 @@ const [isTransitioning, setIsTransitioning] = useState(false)
             onPointerDown={handlePointerDown}
             onPointerUp={handlePointerUp}
           >
-            {/* Left: Partner information */}
-            <div className="partner-content flex flex-col space-y-5">
-              {/* Partner counter */}
-              <div className="flex items-center gap-4">
-                <span className="font-mono text-xs tracking-[0.2em] uppercase text-neutral/80">
-                  {String(activeIndex + 1).padStart(2, '0')} / {String(partners.length).padStart(2, '0')}
-                </span>
+            {/* Left: Partner information (CSS grid locks row height to tallest partner across viewports/languages) */}
+            <div className="grid">
+              <div className="partner-content col-start-1 row-start-1 self-center flex flex-col space-y-5">
+                {renderDesktopPartnerBody(currentPartner, activeIndex, true)}
               </div>
 
-              {/* Partner name */}
-              <div>
-                <h3 className="font-display text-4xl sm:text-5xl md:text-5xl lg:text-6xl text-black leading-tight tracking-tight mb-2">
-                  {tp(currentPartner.id, 'name') !== `partners.p${currentPartner.id}.name`
-                    ? tp(currentPartner.id, 'name')
-                    : currentPartner.name}
-                </h3>
-
-                {/* Designation */}
-                <p className="font-body text-xs md:text-sm tracking-[0.16em] uppercase text-accent font-medium mb-1.5">
-                  {tp(currentPartner.id, 'designation') !== `partners.p${currentPartner.id}.designation`
-                    ? tp(currentPartner.id, 'designation')
-                    : currentPartner.designation}
-                </p>
-
-                {/* Experience */}
-                <p className="font-body text-xs tracking-[0.15em] uppercase text-neutral/80 font-medium pb-2 border-b border-neutral/15">
-                  {tp(currentPartner.id, 'experience') !== `partners.p${currentPartner.id}.experience`
-                    ? tp(currentPartner.id, 'experience')
-                    : currentPartner.experience}
-                </p>
-              </div>
-
-              {/* Biography */}
-              <div className="body-copy max-w-lg text-sm md:text-[15px] leading-relaxed text-black/80 space-y-2.5 pt-1">
-                {(tp(currentPartner.id, 'description') !== `partners.p${currentPartner.id}.description`
-                  ? tp(currentPartner.id, 'description')
-                  : currentPartner.description)
-                  .split('\n\n')
-                  .map((paragraph, pIdx) => (
-                    <p key={pIdx}>{paragraph}</p>
-                  ))}
-              </div>
-
-              {/* Key Qualities */}
-              <div className="pt-3 border-t border-neutral/20 space-y-2">
-                <p className="eyebrow text-[10px] tracking-widest text-neutral/60 uppercase">
-                  {t('partners.qualitiesHeading')}
-                </p>
-                <div className="space-y-1.5">
-                  {getPartnerQualities(currentPartner.id).map((quality, qIdx) => (
-                    <div key={qIdx} className="flex items-start gap-2 text-xs leading-snug">
-                      <span className="text-accent text-xs select-none shrink-0 mt-0.5" aria-hidden="true">—</span>
-                      <div className="space-y-0.5">
-                        <span className="font-body font-semibold text-black">{quality.title}: </span>
-                        <span className="font-body text-neutral/70">{quality.description}</span>
-                      </div>
-                    </div>
-                  ))}
+              {partners.map((partner, index) => (
+                <div
+                  key={`desktop-sizer-${partner.id}`}
+                  aria-hidden="true"
+                  className="col-start-1 row-start-1 self-center flex flex-col space-y-5 invisible pointer-events-none select-none"
+                >
+                  {renderDesktopPartnerBody(partner, index, false)}
                 </div>
-              </div>
-
-              {/* Navigation controls */}
-              <div className="flex items-center gap-6 pt-6 border-t border-neutral/20">
-                <button
-                  onClick={handlePrevious}
-                  disabled={isTransitioning}
-                  className="cta-link disabled:opacity-40 disabled:cursor-not-allowed"
-                  aria-label="Previous partner"
-                >
-                  {t('partners.previous')}
-                </button>
-                <button
-                  onClick={handleNext}
-                  disabled={isTransitioning}
-                  className="cta-link disabled:opacity-40 disabled:cursor-not-allowed"
-                  aria-label="Next partner"
-                >
-                  {t('partners.next')}
-                </button>
-              </div>
+              ))}
             </div>
 
             {/* Right: Partner image stage */}
@@ -489,53 +565,21 @@ const [isTransitioning, setIsTransitioning] = useState(false)
               />
             </div>
 
-            {/* Partner content */}
-            <div className="partner-content space-y-4 mb-8">
-              <div>
-                <h3 className="font-display text-2xl sm:text-3xl text-black leading-tight mb-1">
-                  {tp(currentPartner.id, 'name') !== `partners.p${currentPartner.id}.name`
-                    ? tp(currentPartner.id, 'name')
-                    : currentPartner.name}
-                </h3>
-                <p className="font-body text-xs tracking-[0.16em] uppercase text-accent font-medium mb-1">
-                  {tp(currentPartner.id, 'designation') !== `partners.p${currentPartner.id}.designation`
-                    ? tp(currentPartner.id, 'designation')
-                    : currentPartner.designation}
-                </p>
-                <p className="font-body text-[11px] tracking-[0.14em] uppercase text-neutral/80 font-medium pb-2 border-b border-neutral/15">
-                  {tp(currentPartner.id, 'experience') !== `partners.p${currentPartner.id}.experience`
-                    ? tp(currentPartner.id, 'experience')
-                    : currentPartner.experience}
-                </p>
+            {/* Partner content (CSS grid locks mobile height to tallest partner across autoplay transitions) */}
+            <div className="grid mb-8">
+              <div className="partner-content col-start-1 row-start-1 space-y-4">
+                {renderMobilePartnerBody(currentPartner)}
               </div>
 
-              <div className="body-copy text-xs sm:text-sm leading-relaxed text-black/80 space-y-2 pt-1">
-                {(tp(currentPartner.id, 'description') !== `partners.p${currentPartner.id}.description`
-                  ? tp(currentPartner.id, 'description')
-                  : currentPartner.description)
-                  .split('\n\n')
-                  .map((paragraph, pIdx) => (
-                    <p key={pIdx}>{paragraph}</p>
-                  ))}
-              </div>
-
-              {/* Qualities */}
-              <div className="pt-3 border-t border-neutral/20 space-y-2">
-                <p className="eyebrow text-[9px] tracking-widest text-neutral/60 uppercase">
-                  {t('partners.qualitiesHeading')}
-                </p>
-                <div className="space-y-1.5">
-                  {getPartnerQualities(currentPartner.id).map((quality, qIdx) => (
-                    <div key={qIdx} className="flex items-start gap-1.5 text-[11px] sm:text-xs leading-snug">
-                      <span className="text-accent text-[11px] select-none shrink-0 mt-0.5" aria-hidden="true">—</span>
-                      <div>
-                        <span className="font-semibold text-black">{quality.title}: </span>
-                        <span className="text-neutral/70">{quality.description}</span>
-                      </div>
-                    </div>
-                  ))}
+              {partners.map((partner) => (
+                <div
+                  key={`mobile-sizer-${partner.id}`}
+                  aria-hidden="true"
+                  className="col-start-1 row-start-1 space-y-4 invisible pointer-events-none select-none"
+                >
+                  {renderMobilePartnerBody(partner)}
                 </div>
-              </div>
+              ))}
             </div>
           </div>
 
