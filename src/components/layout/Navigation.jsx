@@ -9,8 +9,11 @@ function Navigation() {
   const [activeSection, setActiveSection] = useState('home')
   const [isLangPanelOpen, setIsLangPanelOpen] = useState(false)
   const navRef = useRef(null)
-  const scrollLockYRef = useRef(0)
+  const menuRef = useRef(null)
   const langBtnRef = useRef(null)
+  const pendingNavTargetRef = useRef(null)
+  const pendingNavRafRef = useRef(0)
+  const savedRootStylesRef = useRef(null)
   const { language, setLanguage, t } = useTranslation()
 
   // ── Scroll state + active section tracking ──
@@ -37,54 +40,112 @@ function Navigation() {
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
+  const scrollToDestination = useCallback((target) => {
+    if (target === 'home') {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      return
+    }
+    const element = document.getElementById(target)
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' })
+    }
+  }, [])
+
   const handleNavClick = useCallback((e, target) => {
     e.preventDefault()
-    setIsMenuOpen(false)
-
-    const scrollToTarget = () => {
-      const element = document.getElementById(target)
-      if (element) {
-        element.scrollIntoView({ behavior: 'smooth' })
-      }
-    }
 
     if (isMenuOpen) {
-      window.setTimeout(scrollToTarget, 80)
+      pendingNavTargetRef.current = target
+      setIsMenuOpen(false)
     } else {
-      scrollToTarget()
+      scrollToDestination(target)
     }
-  }, [isMenuOpen])
+  }, [isMenuOpen, scrollToDestination])
 
   const toggleMenu = useCallback(() => {
+    pendingNavTargetRef.current = null
     setIsMenuOpen((open) => !open)
   }, [])
 
-  // Prevent scroll when menu is open
+  // Lock background page scroll without altering window.scrollY while mobile menu is open
   useEffect(() => {
+    if (typeof window === 'undefined') return undefined
+
+    const html = document.documentElement
+    const body = document.body
+
+    const restoreRootStyles = () => {
+      const saved = savedRootStylesRef.current
+      if (!saved) return
+      html.style.overflow = saved.htmlOverflow
+      html.style.overscrollBehavior = saved.htmlOverscroll
+      body.style.overflow = saved.bodyOverflow
+      body.style.overscrollBehavior = saved.bodyOverscroll
+      body.style.paddingRight = saved.bodyPaddingRight
+      savedRootStylesRef.current = null
+    }
+
     if (isMenuOpen) {
-      scrollLockYRef.current = window.scrollY
-      document.body.style.position = 'fixed'
-      document.body.style.top = `-${scrollLockYRef.current}px`
-      document.body.style.left = '0'
-      document.body.style.right = '0'
-      document.body.style.width = '100%'
-    } else {
-      const y = scrollLockYRef.current
-      document.body.style.position = ''
-      document.body.style.top = ''
-      document.body.style.left = ''
-      document.body.style.right = ''
-      document.body.style.width = ''
-      if (y) window.scrollTo(0, y)
+      if (pendingNavRafRef.current) {
+        window.cancelAnimationFrame(pendingNavRafRef.current)
+        pendingNavRafRef.current = 0
+      }
+
+      if (!savedRootStylesRef.current) {
+        savedRootStylesRef.current = {
+          htmlOverflow: html.style.overflow,
+          htmlOverscroll: html.style.overscrollBehavior,
+          bodyOverflow: body.style.overflow,
+          bodyOverscroll: body.style.overscrollBehavior,
+          bodyPaddingRight: body.style.paddingRight,
+        }
+      }
+
+      const scrollbarGap = window.innerWidth - html.clientWidth
+      if (scrollbarGap > 0) {
+        const computedPaddingRight = parseFloat(window.getComputedStyle(body).paddingRight) || 0
+        body.style.paddingRight = `${computedPaddingRight + scrollbarGap}px`
+      }
+
+      html.style.overflow = 'hidden'
+      html.style.overscrollBehavior = 'none'
+      body.style.overflow = 'hidden'
+      body.style.overscrollBehavior = 'none'
+
+      // Block background touch-drag/scroll chaining while keeping menu links interactive
+      const handleTouchMove = (event) => {
+        const menuEl = menuRef.current
+        if (!menuEl || !menuEl.contains(event.target) || menuEl.scrollHeight <= menuEl.clientHeight) {
+          event.preventDefault()
+        }
+      }
+
+      window.addEventListener('touchmove', handleTouchMove, { passive: false })
+
+      return () => {
+        window.removeEventListener('touchmove', handleTouchMove)
+        restoreRootStyles()
+      }
     }
+
+    restoreRootStyles()
+
+    const nextTarget = pendingNavTargetRef.current
+    if (nextTarget) {
+      pendingNavTargetRef.current = null
+      pendingNavRafRef.current = window.requestAnimationFrame(() => {
+        pendingNavRafRef.current = 0
+        scrollToDestination(nextTarget)
+      })
+    }
+
     return () => {
-      document.body.style.position = ''
-      document.body.style.top = ''
-      document.body.style.left = ''
-      document.body.style.right = ''
-      document.body.style.width = ''
+      if (pendingNavRafRef.current) {
+        window.cancelAnimationFrame(pendingNavRafRef.current)
+        pendingNavRafRef.current = 0
+      }
     }
-  }, [isMenuOpen])
+  }, [isMenuOpen, scrollToDestination])
 
   // Close language panel on outside click or Escape
   useEffect(() => {
@@ -303,7 +364,8 @@ function Navigation() {
       {/* Mobile Menu Overlay */}
       <div
         id="mobile-menu"
-        className={`mobile-menu fixed inset-0 bg-ivory z-40 flex flex-col justify-center items-center transition-all duration-500 md:hidden ${
+        ref={menuRef}
+        className={`mobile-menu fixed inset-0 bg-ivory z-40 flex flex-col justify-center items-center overflow-y-auto overscroll-contain transition-all duration-500 md:hidden ${
           isMenuOpen ? 'is-open opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
         aria-hidden={!isMenuOpen}
