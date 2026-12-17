@@ -33,8 +33,6 @@ const SECTION_BG_COLORS = {
 
 // Refined section focus tuning: outgoing/receding sections stay visibly present
 const RECEDING_OPACITY = 0.94 // Target within client-requested 0.92–0.95 range
-const RECEDING_SCALE = 0.985  // Subtle depth scale
-const RECEDING_Y = -15        // Subtle upward depth offset
 
 /**
  * useSectionFocus - Coordinates cinematic section-level visual focus handoffs across the entire website.
@@ -71,14 +69,14 @@ export function useSectionFocus() {
       (context) => {
         const { isDesktop } = context.conditions
         const recedingOpacity = RECEDING_OPACITY
-        const recedingScale = isDesktop ? 1 : RECEDING_SCALE
-        const recedingY = isDesktop ? 0 : RECEDING_Y
-        const dormantScale = isDesktop ? 1 : 0.96
-        const dormantY = isDesktop ? 0 : 35
-        const dormantOutScale = isDesktop ? 1 : 0.95
-        const dormantOutY = isDesktop ? 0 : 50
-        const enterFromScale = isDesktop ? 1 : 0.95
-        const enterFromY = isDesktop ? 0 : 35
+        const recedingScale = 1
+        const recedingY = 0
+        const dormantScale = 1
+        const dormantY = 0
+        const dormantOutScale = 1
+        const dormantOutY = 0
+        const enterFromScale = 1
+        const enterFromY = 0
 
         // Collect elements and wrappers
         const sections = SECTION_IDS.map((id) => {

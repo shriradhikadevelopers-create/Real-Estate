@@ -190,8 +190,6 @@ function PortfolioImpact() {
 
       gsap.to(stat, {
         opacity: isActive ? 1 : 0.38,
-        y: isActive ? 0 : 12,
-        scale: isActive ? 1 : 0.982,
         duration: 0.45,
         ease: 'power2.out',
         overwrite: true,
@@ -202,8 +200,6 @@ function PortfolioImpact() {
   stats.forEach((stat, index) => {
     gsap.set(stat, {
       opacity: index === 0 ? 1 : 0.38,
-      y: index === 0 ? 0 : 12,
-      scale: index === 0 ? 1 : 0.982,
     })
   })
 
@@ -255,7 +251,7 @@ function PortfolioImpact() {
             const parsed = parseStatValue(stat)
 
             return (
-              <div key={index} className="impact-stat transition-all duration-500 origin-left">
+              <div key={index} className="impact-stat origin-left">
                 {/* Fine divider per stat */}
                 <div className="stat-divider h-px bg-ivory/20 mb-6 md:mb-8" />
 

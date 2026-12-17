@@ -106,7 +106,7 @@ function applyProjectFocusState(container, activeIndex, isActive) {
       gsap.killTweensOf(article)
       gsap.to(article, {
         opacity: isFocused ? 1 : 0.78,
-        y: isFocused ? 0 : index < activeIndex ? -10 : 14,
+        y: 0,
         duration: 0.38,
         ease: 'power3.out',
         overwrite: true,
@@ -553,7 +553,7 @@ const view = isDesktop
       articles.forEach((article, index) => {
         gsap.set(article, {
           opacity: index === 0 ? 1 : 0.78,
-          y: index === 0 ? 0 : 14,
+          y: 0,
         })
       })
 
