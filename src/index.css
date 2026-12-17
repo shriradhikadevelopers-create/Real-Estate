@@ -1494,8 +1494,8 @@ html[lang="hi"] .enquiry-headline {
 @media (max-width: 767px) {
   .philosophy-section {
     position: relative;
-    min-height: clamp(560px, 84dvh, 700px);
-    height: clamp(560px, 84dvh, 700px);
+    min-height: clamp(560px, 84svh, 700px);
+    height: clamp(560px, 84svh, 700px);
     border-top: 1px solid rgba(36, 36, 36, 0.1);
     overflow: hidden;
     padding: 0;
