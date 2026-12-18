@@ -1202,6 +1202,18 @@ html[lang="hi"] .enquiry-headline {
   opacity: 0.15;
 }
 
+@media (min-width: 768px) {
+  .philosophy-stage--vision .philosophy-bg-svg {
+    width: 108vw;
+    top: 50%;
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    transform: translate(-50%, -50%) rotate(2deg);
+    opacity: 0.15;
+  }
+}
+
 /* Development: Recognisable Blueprint / Architectural Construction Grid */
 /* ---------------------------------------------------------
    DEVELOPMENT BACKGROUND

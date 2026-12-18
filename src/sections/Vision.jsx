@@ -429,7 +429,7 @@ function Vision() {
 
               {/* Navigation & Progress segments */}
               <div className="flex flex-col gap-2.5 pt-1">
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2.5 sm:gap-3">
                   {/* Small 01 / 05 Counter */}
                   <span className="font-mono text-xs tracking-widest text-neutral shrink-0 select-none font-medium">
                     0{currentIndex + 1} <span className="opacity-40">/</span> 0{carouselProjects.length}
@@ -440,7 +440,7 @@ function Vision() {
                     role="tablist"
                     aria-label="Project showcase slides"
                     onKeyDown={handleKeyDown}
-                    className="flex-1 flex items-center gap-1.5 sm:gap-2"
+                    className="flex-1 min-w-0 flex items-center gap-1.5 sm:gap-2"
                   >
                     {carouselProjects.map((proj, idx) => {
                       const isActive = idx === currentIndex
@@ -467,6 +467,30 @@ function Vision() {
                         </button>
                       )
                     })}
+                  </div>
+
+                  {/* Previous / Next Slide Controls */}
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={handlePrev}
+                      aria-label="Previous project"
+                      className="w-8 h-8 rounded-full border border-neutral/30 text-black/75 hover:text-black hover:border-black hover:bg-black/5 transition-colors duration-200 flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-black"
+                    >
+                      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleNext}
+                      aria-label="Next project"
+                      className="w-8 h-8 rounded-full border border-neutral/30 text-black/75 hover:text-black hover:border-black hover:bg-black/5 transition-colors duration-200 flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-black"
+                    >
+                      <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                      </svg>
+                    </button>
                   </div>
                 </div>
 
